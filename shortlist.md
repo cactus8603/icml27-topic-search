@@ -7,6 +7,16 @@
 1. [多條件檢索](topics/compositional-retrieval/)　第一主攻，本機 3090。
 2. [多保真度資料歸因](topics/multifidelity-attribution/)　**H200 主線（2026-11-17 升級）**：期望真值停損現象與空間 PASS、訊號 GREY。本題 H200 作業優先於所有其他題目；下一步是同成本便宜基線停損。
 
+## 第三條線：本機 3090 efficient AI（2026-12-09 使用者決定）
+
+RANA 接近完成，本機 3090 開第三條線。三題同時做一天量測，12/12 決定（[報告 66](reports/2026-12-09-66-efficient-ai-third-line.md)）：
+
+1. [dLLM 相位現象組合包](topics/dllm-phase-phenomena.md)（C4 續作候選）
+2. [KV 量化的 Jensen 偏差修正](topics/kvquant-jensen-bias.md)
+3. [推測解碼的 draft 長度](topics/spec-draft-length.md)
+
+固定碼率 WaterSIC 只做先例查核。
+
 ## 已通過入池判準
 
 - [多條件檢索](topics/compositional-retrieval/)的同圖三句排序通過。跨圖的新召回方法由各自的實驗設計驗證。

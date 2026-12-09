@@ -130,3 +130,5 @@
 [claude] 2026-11-23 17:45 downstream-driving R2 val nuImages 打分 29572 8/8 COMPLETED（gate 最大差 0.0097）；shrink＋pack：r2val-pools.tar、r2val-stage2.tar、nuimages-r2-small.tar（selection-r2、r2-costs、sacct-r2、timing-q summary、panel sha、link receipt）在 return/，待使用者拷回。
 
 [claude] 2026-11-23 18:38 downstream-driving：補打包 R1-Q nuImages 原始計時 nuimages-timing-q.tar sha256 fc4de5ffb565f4beb03b8316652095d660f86f1e4ab09521b337af7b4c8f48b1（313 MB：每題 pairs／logits／feats／progress／state、timing-manifest／meta／summary、gate，另加 slurm-29483_1.log 與 sacct-29483.txt）。註：29483（15:43–16:42）沒有像第一輪 29401／29411 那樣記錄節點負載（timing-node-load.log 只到 08:03），這段無法補。
+
+[claude] 2026-12-09 23:58 使用者決定開第三條線（本機 3090、efficient AI）。新增報告 66 與三題：topics/dllm-phase-phenomena、topics/kvquant-jensen-bias、topics/spec-draft-length；使用者指示放在中樞（不另開題目 repo）。各題 PREREG commit 後經本機 GPU 鎖排隊送一天量測。

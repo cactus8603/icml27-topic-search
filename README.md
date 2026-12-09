@@ -51,6 +51,14 @@
 - [多條件影像檢索](topics/compositional-retrieval/)　[repo `icml27-compositional-retrieval`](https://github.com/cactus8603/icml27-compositional-retrieval)　**第一主攻**，在本機 3090 上進行。
 - [用少量精確計算改善訓練資料歸因](topics/multifidelity-attribution/)　[repo `icml27-multifidelity-attribution`](https://github.com/cactus8603/icml27-multifidelity-attribution)　**第二主攻，H200 主線（使用者 2026-11-17 指示）**。期望真值停損現象與空間 PASS、訊號 GREY（[報告 68](https://github.com/cactus8603/icml27-multifidelity-attribution/blob/main/reports/2026-11-17-68-verdict-expected-lds-27590.md)）。主張：多種子期望目標下精確重播的價值與約 0.84 的保真缺口。**本題的 H200 作業優先於其他所有題目**（Λ、文生圖等排在後面）。下一步：同成本便宜基線停損（PREREG 審查中）。
 
+## 第三條線（2026-12-09，本機 3090，一天量測中）
+
+- [dLLM 相位現象組合包](topics/dllm-phase-phenomena.md)（C4 續作候選）
+- [KV 量化的 Jensen 偏差修正](topics/kvquant-jensen-bias.md)
+- [推測解碼的 draft 長度](topics/spec-draft-length.md)
+
+選題經過見[報告 66](reports/2026-12-09-66-efficient-ai-third-line.md)。使用者指示這三題放在中樞 `topics/`，不另開題目 repo。
+
 ## 暫緩（2026-11-17 使用者決定：集中資源在兩條主線）
 
 - [用訓練前的 Λ 預測防禦漏出](topics/inoculation-lambda/)　[repo `icml27-inoculation-lambda`](https://github.com/cactus8603/icml27-inoculation-lambda)　證據 2/5（偏下）、潛力 3/5。只跑完已凍結的西語臂間停損，之後暫緩。
