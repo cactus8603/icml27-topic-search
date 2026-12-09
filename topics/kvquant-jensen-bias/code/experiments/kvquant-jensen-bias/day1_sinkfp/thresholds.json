@@ -1,0 +1,48 @@
+{
+  "primary": {
+    "int2": "kivi-2-g32-sinkfp",
+    "int4": "kivi-4-g32-sinkfp",
+    "corr": "kivi-2-g32-sinkfp+corr",
+    "fp": "fp"
+  },
+  "secondary_triplets": [
+    {
+      "int2": "kivi-2-g32-sinkfp",
+      "int4": "kivi-4-g32-sinkfp",
+      "corr": "kivi-2-g32-sinkfp+selfc"
+    },
+    {
+      "int2": "tok-2-g32-sinkfp",
+      "int4": "tok-4-g32-sinkfp",
+      "corr": "tok-2-g32-sinkfp+corr"
+    }
+  ],
+  "endpoints": [
+    "ppl",
+    "niah",
+    "gsm8k"
+  ],
+  "headroom_fp_gap": {
+    "ppl_nats": 0.02,
+    "acc_points": 3.0
+  },
+  "min_int4_gap_for_closure": {
+    "ppl_nats": 0.01,
+    "acc_points": 2.0
+  },
+  "phenomenon": {
+    "diag_cfg": "kivi-2-g32-sinkfp",
+    "min_frac_heads_positive_dmass": 0.7,
+    "min_spearman_logZ_obs_vs_pred": 0.6,
+    "inconsistent_if_frac_positive_below": 0.5
+  },
+  "signal": {
+    "go_min_closure_each_model": 0.4,
+    "kill_if_max_model_closure_below": 0.15
+  },
+  "bootstrap": {
+    "n": 2000,
+    "seed": 20261209
+  },
+  "_note": "Addendum (PREREG_ADDENDUM_sinkfp.md): numeric thresholds identical to day1/thresholds.json; only condition names changed to the sink-FP setting."
+}

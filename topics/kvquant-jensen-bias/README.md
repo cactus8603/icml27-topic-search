@@ -10,6 +10,6 @@ KV cache 量化後，softmax 的指數是凸函數，量化誤差會讓被量化
 
 - [設計卡](DESIGN.md)　假設、對照與判定門檻
 - [資料集、環境與執行方式](RUN.md)
-- [程式與預登記](code/experiments/kvquant-jensen-bias/day1/)（[PREREG](code/experiments/kvquant-jensen-bias/day1/PREREG.md)）
+- [程式與預登記](code/experiments/kvquant-jensen-bias/day1/)（[PREREG](code/experiments/kvquant-jensen-bias/day1/PREREG.md)）；補充條件 [sink 保 FP](code/experiments/kvquant-jensen-bias/day1/PREREG_ADDENDUM_sinkfp.md)（次要，事前登記）
 - [目前結果](VERDICT.md)
 - [報告 66](../../reports/2026-12-09-66-efficient-ai-third-line.md) · [來源卡](../kvquant-jensen-bias.md)

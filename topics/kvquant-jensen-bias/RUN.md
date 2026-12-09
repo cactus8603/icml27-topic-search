@@ -43,4 +43,8 @@ nohup setsid $PY $E/launch.py --tag day1 --min-free-mib <峰值+2048> --with-smo
 - `day1/aggregate.json`：由 `analyze.py` 產生；**程式審查通過前不執行、不讀**。
 - `logs/`：環境建立、下載與 launcher 的 log。
 
+## 補充條件：sink 保 FP（次要，事前登記）
+
+[PREREG_ADDENDUM_sinkfp.md](code/experiments/kvquant-jensen-bias/day1/PREREG_ADDENDUM_sinkfp.md)；程式在 [day1_sinkfp/](code/experiments/kvquant-jensen-bias/day1_sinkfp/)（凍結 `day1/` 的複本加兩個預設關閉的旗標）。執行方式同上，把 `day1` 換成 `day1_sinkfp`：`launch.py --tag day1_sinkfp --min-free-mib 23552 --with-smoke`，輸出在 `day1_sinkfp/<模型>/`。判定與主判定並列，不取代主判定。
+
 [回題目首頁](README.md)
