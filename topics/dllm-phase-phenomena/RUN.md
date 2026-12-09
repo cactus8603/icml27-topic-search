@@ -39,3 +39,18 @@ $E analyze.py
 GPU 送件與完成都登記在中樞 `killtests/SUBMITTED.log`。
 
 [回題目首頁](README.md)
+
+## 記憶體保留量調整與 OOM 把關（2026-12-10 07:35，[claude]；plumbing only; no experiment change）
+
+原本 `--min-free-mib 22528` 排了 7 小時等不到卡。實測峰值後改為 **`--min-free-mib 22302`**，凍結程式（`6f7382a`）不變，改從 `dl/dllm-phase-phenomena/frozen-6f7382a/`（`git archive` 的副本）執行。
+
+- 量法：凍結的 `run_day1.py` 函式在截斷成 2、4、8 層的 LLaDA／Dream 上跑 A、R、B8、E（GSM8K train 題目，prompt 長度 181–197，不短於 200 題 test 的最長 prompt 181），以 nvidia-smi 量 process 峰值，按層數線性外推。輸出只有記憶體數字（`dl/dllm-phase-phenomena/vram_probe/trunc/`），arm 輸出未讀即刪。
+- 外推峰值（nvidia-smi，含 CUDA context，B8 最大）：LLaDA 約 20.8 GB、Dream 約 20.7 GB。保留量 = 20766 + 1536 = 22302 MiB。
+- **OOM 把關**：`run_day1.py` 會把 arm 的例外（含 CUDA OOM）記成 `arm_log.jsonl` 的 `"error: ..."` 然後 exit 0。新增 `run_checked.py`（啟動時包住凍結的 `run_day1.py`，不改它）：跑完後只掃這次新增的 `arm_log` 行，有 `error` 就印出並以 1 結束，佇列狀態變成 `failed`。`launch_checked.py` = `launch.py`，只把正式量測那一步換成 `run_checked.py`。
+- OOM 後重跑同一指令即可：`items.jsonl` 逐題 fsync，已完成的題目會跳過，從斷點續跑。
+
+~~~bash
+D=/ssd4/cactus8603/icml/dl/dllm-phase-phenomena/frozen-6f7382a/topics/dllm-phase-phenomena/code/experiments/dllm-phase-phenomena/day1
+cd $D && setsid nohup /ssd4/cactus8603/icml/envs/dllm-phase-phenomena/bin/python launch_checked.py --models llada,dream --min-free-mib 22302 \
+  >> /ssd4/cactus8603/icml/dl/dllm-phase-phenomena/day1/launch.log 2>&1 &
+~~~

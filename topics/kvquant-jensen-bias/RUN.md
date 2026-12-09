@@ -48,3 +48,12 @@ nohup setsid $PY $E/launch.py --tag day1 --min-free-mib <峰值+2048> --with-smo
 [PREREG_ADDENDUM_sinkfp.md](code/experiments/kvquant-jensen-bias/day1/PREREG_ADDENDUM_sinkfp.md)；程式在 [day1_sinkfp/](code/experiments/kvquant-jensen-bias/day1_sinkfp/)（凍結 `day1/` 的複本加兩個預設關閉的旗標）。執行方式同上，把 `day1` 換成 `day1_sinkfp`：`launch.py --tag day1_sinkfp --min-free-mib 23552 --with-smoke`，輸出在 `day1_sinkfp/<模型>/`。判定與主判定並列，不取代主判定。
 
 [回題目首頁](README.md)
+
+## 記憶體保留量調整（2026-12-10 07:35，[claude]；只改保留量，實驗不變）
+
+原本 `--min-free-mib 23552` 幾乎等不到卡（多數卡上有別人約 1.8 GB 的常駐程序），排了 5 小時以上。實測峰值後改為 **`--min-free-mib 22640`**，程式、設定、凍結 commit（`1bf653b`、`60d75ce`）都不變，只改啟動參數。
+
+- 量法：用凍結程式（`day1_sinkfp/kvsim.py`，為 `day1` 的超集）在截斷成 2、4、8 層的模型上跑各階段最大的形狀（4096 視窗 sim/diag、16k NIAH prefill 與 sim 續寫、GSM8K 256 token），以 nvidia-smi 量整個 process 的峰值，按層數線性外推。輸出只有記憶體數字（`dl/kvquant-jensen-bias/vram_probe/trunc/`），模型輸出全部丟棄。
+- 外推峰值（nvidia-smi，含 CUDA context）：Qwen2.5-7B 約 18.6 GB；Mistral-7B 約 21.1 GB（最大，在 diag／NIAH）。保留量 = 21104 + 1536 = 22640 MiB。
+- 主量測與 sink-FP 補充改由同一個 shell 依序排隊（先 day1，再 day1_sinkfp），一次最多佔一張卡。
+- OOM 時：`run_day1.py` 以非零碼結束，佇列狀態為 `failed`；各階段逐行寫入、可續跑，重新執行同一指令即從斷點繼續。實際峰值另見各模型 `progress.jsonl` 的 `peak_alloc_mib`。
