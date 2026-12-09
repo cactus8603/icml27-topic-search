@@ -52,12 +52,13 @@ def model_forward(model, x, attn2d, model_name):
         # LLaDA's remote code turns a 2-D attention_mask into an additive key bias.
         logits = model(x, attention_mask=attn2d).logits
     elif model_name == "dream":
-        # Same as Dream's own generation_utils for padded batches: positions skip the pads and a
-        # 4-D boolean mask blocks pad rows/columns.
+        # As Dream's own generation_utils for padded batches, positions skip the pads. The 4-D
+        # boolean mask blocks pad *keys* only (generation_utils also blocks pad queries, which
+        # leaves all-False rows that SDPA turns into NaN); real rows see exactly the same mask.
         tok_idx = attn2d.long().cumsum(-1) - 1
         tok_idx.masked_fill_(attn2d == 0, 1)
         m = attn2d.bool()
-        mask4d = torch.logical_and(m.unsqueeze(1).unsqueeze(-2), m.unsqueeze(1).unsqueeze(-1))
+        mask4d = m[:, None, None, :].expand(m.shape[0], 1, m.shape[1], m.shape[1])
         logits = model(x, mask4d, tok_idx).logits
     else:
         raise ValueError(model_name)
@@ -104,6 +105,8 @@ def batched_threshold_generate(model, model_name, prompts, *, pad_id, mask_id, g
             global_step += 1
             mask_index = x == mask_id
             logits = model_forward(model, x, attn, model_name)
+            if not bool(torch.isfinite(logits[:, P:]).all()):
+                raise RuntimeError("non-finite logits in the generation region (batched)")
             if diag_fn is not None and global_step == 1:
                 diag_fn(x, attn, logits, pads, P)
             x0 = torch.argmax(logits, dim=-1)
