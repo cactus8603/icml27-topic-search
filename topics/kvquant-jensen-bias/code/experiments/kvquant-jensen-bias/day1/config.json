@@ -1,0 +1,37 @@
+{
+  "out_root": "/ssd4/cactus8603/icml/dl/kvquant-jensen-bias",
+  "models": {
+    "qwen": {"repo": "Qwen/Qwen2.5-7B-Instruct", "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+             "allow_patterns": ["*.json", "model-*.safetensors", "merges.txt", "vocab.json", "tokenizer*"]},
+    "mistral": {"repo": "mistralai/Mistral-7B-Instruct-v0.3", "revision": "c170c708c41dac9275d15a8fff4eca08d52bab71",
+                "allow_patterns": ["*.json", "model-*.safetensors", "tokenizer*"]}
+  },
+  "model_order": ["qwen", "mistral"],
+  "datasets": {
+    "wikitext2_test": {"repo": "Salesforce/wikitext", "revision": "b08601e04326c79dfdd32d625aee71d232d685c3", "file": "wikitext-2-raw-v1/test-00000-of-00001.parquet"},
+    "wikitext2_train": {"repo": "Salesforce/wikitext", "revision": "b08601e04326c79dfdd32d625aee71d232d685c3", "file": "wikitext-2-raw-v1/train-00000-of-00001.parquet"},
+    "wikitext2_valid": {"repo": "Salesforce/wikitext", "revision": "b08601e04326c79dfdd32d625aee71d232d685c3", "file": "wikitext-2-raw-v1/validation-00000-of-00001.parquet"},
+    "c4_valid0": {"repo": "allenai/c4", "revision": "1588ec454efa1a09f29cd18ddd04fe05fc8653a2", "file": "en/c4-validation.00000-of-00008.json.gz"},
+    "gsm8k_test": {"repo": "openai/gsm8k", "revision": "740312add88f781978c0658806c59bc2815b9866", "file": "main/test-00000-of-00001.parquet"},
+    "gsm8k_train": {"repo": "openai/gsm8k", "revision": "740312add88f781978c0658806c59bc2815b9866", "file": "main/train-00000-of-00001.parquet"}
+  },
+  "seed": 20261209,
+  "residual": 128,
+  "ppl": {"window": 4096, "n_windows_wikitext": 24, "n_windows_c4": 24,
+          "conditions": ["fp",
+                         "kivi-4-g32", "kivi-4-g32+corr", "kivi-3-g32", "kivi-2-g32", "kivi-2-g32+corr", "kivi-2-g32+offset", "kivi-2-g32+temp",
+                         "kivi-4-g128", "kivi-2-g128", "kivi-2-g128+corr",
+                         "tok-4-g32", "tok-2-g32", "tok-2-g32+corr",
+                         "tok-4-g128", "tok-2-g128", "tok-2-g128+corr"]},
+  "dev_tune": {"window": 4096, "n_windows": 6, "base": "kivi-2-g32",
+               "offset_grid": [0.1, 0.25, 0.5, 1.0, 2.0],
+               "temp_grid": [0.9, 0.95, 1.0, 1.05, 1.1]},
+  "diag": {"window": 4096, "n_windows": 6, "cfgs": ["kivi-2-g32", "kivi-2-g128", "tok-2-g32", "kivi-4-g32"]},
+  "niah": {"context_tokens": 16000, "n_items": 100, "n_needles": 4, "max_new_tokens": 16,
+           "conditions": ["fp", "kivi-4-g32", "kivi-2-g32", "kivi-2-g32+corr", "kivi-2-g32+offset", "kivi-2-g32+temp",
+                          "kivi-4-g128", "kivi-2-g128", "kivi-2-g128+corr",
+                          "tok-4-g32", "tok-2-g32", "tok-2-g32+corr"]},
+  "gsm8k": {"n_items": 100, "n_shots": 8, "max_new_tokens": 256,
+            "conditions": ["fp", "kivi-4-g32", "kivi-2-g32", "kivi-2-g32+corr", "kivi-2-g32+offset", "kivi-2-g32+temp",
+                           "tok-4-g32", "tok-2-g32", "tok-2-g32+corr"]}
+}
