@@ -1,6 +1,6 @@
 # dLLM 相位現象：一天量測預先登記（day1）
 
-[claude] 2026-12-09，台北時間。凍結範圍是本目錄全部檔案（`config.json`、`items_gsm8k.json`、`run_day1.py`、`decoding.py`、`analyze.py`、`gpu_queue.py`、`launch.py`）。凍結的 commit 記在本檔「凍結紀錄」。凍結前沒有任何主判準結果；smoke 只用 GSM8K **train** 的前 8 題，只看耗時、記憶體與程式檢查，不解析分數。
+[claude] 2026-12-09，台北時間。凍結範圍是本目錄全部檔案（`config.json`、`items_gsm8k.json`、`run_day1.py`、`decoding.py`、`analyze.py`、`gpu_queue.py`、`launch.py`）。凍結的 commit 記在本檔「凍結紀錄」。凍結前沒有任何主判準結果。smoke 只用 GSM8K **train** 的前 8 題，在主判準執行的**同一個 GPU lease 內**先跑（輸出到另一個目錄）；`check_smoke.py` 確認每個 arm 狀態都是 ok 才接著跑主判準，否則整個工作停下。smoke 只看耗時、記憶體與程式檢查，不解析分數。（原本獨立排隊的 smoke 因共用 3090 長時間沒有空卡而取消，改成這個方式，避免排兩次隊。）
 
 ## 問題
 
@@ -32,7 +32,7 @@
 |---|---|---|
 | A | 門檻取樣器：C4 `CCTCConfig(tau=0.9, mode="off", final_block=True)`、無 CVEE、區塊 32、batch 1。等同 Fast-dLLM 的信心門檻規則（每步至少 commit 排程的 top-1，另加信心 ≥0.9 的所有位置） | 200 |
 | R | 參考完整解碼：C4 兩個 gate 都關，區塊 32，每步 1 個 token | 200 |
-| B8 | A 的取樣器，左補齊成 batch 8（依選取順序每 8 題一批），帶 attention mask；Dream 依其 `generation_utils` 的作法給位置與 4-D mask | 200 |
+| B8 | A 的取樣器，左補齊成 batch 8（依選取順序每 8 題一批），帶 attention mask。LLaDA 用其模型程式的 2-D `attention_mask`（擋補齊的 key）；Dream 依其 `generation_utils` 讓位置跳過補齊，4-D mask 只擋補齊的 key（`generation_utils` 也擋補齊的 query，會產生全 False 的列，SDPA 會輸出 NaN；真實列看到的 mask 相同） | 200 |
 | E | A，但所有 `scaled_dot_product_attention` 以 fp32 計算 | 200 |
 | Arep | A 重跑一次（確定性檢查） | 前 40 |
 
@@ -42,6 +42,9 @@
 1. B8 開跑前，用我們的批次實作以 batch 1 重跑前 4 題，最終 token 必須與 A 完全相同（實作等價）。
 2. 單筆 arm 由紀錄重建的最終 token 解碼後，必須與 C4 回傳的文字相同。
 3. E 必須確實呼叫到 fp32 注意力（模型若繞過 `F.scaled_dot_product_attention` 就停）。
+4. B8 每步檢查生成區的 logits 都是有限值。
+
+其他例外也只停掉該 arm、記下 traceback，其餘 arm 照跑。
 
 ## 判準（分析腳本 `analyze.py`，機械輸出 `verdict_day1.json`）
 
@@ -70,12 +73,13 @@
 
 ## 預算
 
-- 估計（smoke 實測後填在「凍結紀錄」）：每個模型 A、E 各約 0.6–0.8 GPU 小時，R 約 2 小時，B8 約 0.4 小時，Arep 約 0.15 小時；兩個模型合計 ≤10 GPU 小時。
+- 估計（未實測；C4 README 的 3090 實測為 LLaDA 完整解碼 256 步約 37.6 秒）：每個模型 A、E 各約 0.6–0.8 GPU 小時，R 約 2.1 小時，B8 約 0.4 小時，Arep 約 0.15 小時，smoke 約 0.2 小時；兩個模型合計約 8 GPU 小時，上限 10。若實際速度使總量超過 10 GPU 小時，跑完的 arm 照用，未完成的 arm 記為 inconclusive，不改題數。
+- 記憶體：BF16 權重約 15–16 GB，batch 8 的 logits 與 softmax 另加約 2–3 GB，估計峰值約 19–20 GB；`min_free_mib` 設 22528。
 - 下一步（不在本次）：區塊 64 的週期檢查（需要區塊 64 的參考解碼）、C4 部署設定（window + confirm）的同一分析、MATH-500 與 HumanEval、P3 層敏感度（逐層 3-bit RTN，LLaDA 對 Qwen2.5-7B-Instruct）。
 
 ## 凍結紀錄
 
-（commit 後補上。）
+凍結 commit 記在中樞 `killtests/SUBMITTED.log` 本題的 submit 行與 `RUN.md`（本檔不在凍結後修改）。
 
 ## 結果讀取紀錄
 

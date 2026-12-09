@@ -20,7 +20,7 @@ E=/ssd4/cactus8603/icml/envs/dllm-phase-phenomena/bin/python
 $E make_items.py                 # 重建題目清單（應與 commit 的 items_gsm8k.json 相同）
 $E -m unittest test_day1         # CPU 測試：批次實作與 C4 等價、P1 判讀邏輯
 # GPU：經中樞共用排隊（gpu_queue.run_queued，lock 在 dl/retrieval3090/runs/.gpu-locks），先 LLaDA 再 Dream
-setsid nohup $E launch.py --models llada,dream --min-free-mib <實測峰值+2048> \
+setsid nohup $E launch.py --models llada,dream --min-free-mib 22528 \
   > /ssd4/cactus8603/icml/dl/dllm-phase-phenomena/day1/launch.log 2>&1 &
 # 獨立審查通過後才跑
 $E analyze.py
@@ -34,7 +34,7 @@ $E analyze.py
 - `…/<model>/arm_log.jsonl`、`run_meta_*.json`：每個 arm 的狀態、秒數、峰值記憶體。
 - `…/day1/run_<model>.log`、`launch.log`、`queue/<model>.json`：執行紀錄與排隊狀態。
 - `…/day1/verdict_day1.json`：判讀腳本輸出（審查後才產生）。
-- smoke（GSM8K train 前 8 題）在 `…/dllm-phase-phenomena/smoke/`。
+- smoke（GSM8K train 前 8 題，與主判準同一個 GPU lease，先跑並由 `check_smoke.py` 把關）在 `/ssd4/cactus8603/icml/dl/dllm-phase-phenomena/smoke/`。
 
 GPU 送件與完成都登記在中樞 `killtests/SUBMITTED.log`。
 

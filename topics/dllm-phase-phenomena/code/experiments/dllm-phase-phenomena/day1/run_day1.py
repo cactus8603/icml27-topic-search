@@ -316,6 +316,12 @@ def main():
         except RuntimeError as e:  # an automatic gate failed: record, skip this arm, continue
             status = f"gate_failed: {e}"
             print(f"[{args.model}/{arm}] {status}", flush=True)
+        except Exception as e:  # any other failure: record with traceback, continue
+            import traceback
+            traceback.print_exc()
+            status = f"error: {type(e).__name__}: {e}"
+            print(f"[{args.model}/{arm}] {status}", flush=True)
+            torch.cuda.empty_cache()
         info = {"arm": arm, "status": status, "seconds": time.time() - t0,
                 "peak_mib": torch.cuda.max_memory_allocated() / 2**20}
         with open(root / "arm_log.jsonl", "a") as f:
