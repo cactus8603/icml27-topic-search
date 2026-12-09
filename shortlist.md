@@ -13,7 +13,7 @@ RANA 接近完成，本機 3090 開第三條線。三題同時做一天量測，
 
 1. [dLLM 相位現象組合包](topics/dllm-phase-phenomena.md)（C4 續作候選）
 2. [KV 量化的 Jensen 偏差修正](topics/kvquant-jensen-bias.md)
-3. [推測解碼的 draft 長度](topics/spec-draft-length.md)
+3. [推測解碼的 draft 長度](topics/spec-draft-length.md)　**最低優先（2026-12-10 使用者決定）**：一天量測 GRAY（暫定，共用卡計時噪音 22.5%），低負載重跑等其他題目判定後再決定。
 
 固定碼率 WaterSIC 只做先例查核。
 
